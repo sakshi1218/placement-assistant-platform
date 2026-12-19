@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacementHub — TPO Campus Placement Platform</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-root" class="toast-container"></div>
+
+  <!-- Modal / Drawer Root -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <!-- Login View -->
+  <section id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-badge">PH</div>
+        <div>
+          <h1>PlacementHub</h1>
+          <p>TPO Campus Placement Management</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="stack-md">
+        <div class="form-group">
+          <label for="login-email">Official Email</label>
+          <input type="email" id="login-email" placeholder="tpo@abcit.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required />
+        </div>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <button type="submit" id="login-submit" class="btn btn-primary btn-full">Sign In to TPO Portal</button>
+      </form>
+
+      <div class="demo-accounts">
+        <div class="demo-title">Select Portal View (Click to Fill Credentials)</div>
+        <div class="demo-grid">
+          <button type="button" class="demo-chip" data-email="tpo@abcit.edu" data-pass="Tpo@123">
+            <strong>1. TPO View</strong><br /><span style="font-size:11px;color:var(--text-muted);">Drives, Rounds, Students &amp; Mail</span>
+          </button>
+          <button type="button" class="demo-chip" data-email="admin@placementassistant.edu" data-pass="Admin@123">
+            <strong>2. Administration View</strong><br /><span style="font-size:11px;color:var(--text-muted);">Colleges, Users, Reports &amp; Audits</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated TPO Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar Overlay (mobile) -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-badge">PH</div>
+          <div class="brand-text">
+            <span class="brand-name">PlacementHub</span>
+            <span class="brand-sub">TPO ENTERPRISE</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-collapse-btn" class="icon-btn" title="Toggle Sidebar">☰</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebar-user-avatar" class="avatar-circle">TP</div>
+        <div class="sidebar-user-info">
+          <div id="sidebar-user-name" class="user-name">TPO Officer</div>
+          <div id="sidebar-user-role" class="user-role">TPO</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" title="Open Menu">☰</button>
+          <div>
+            <h2 id="topbar-college-name" class="topbar-title">Placement Management</h2>
+            <span id="topbar-subtitle" class="topbar-sub">Academic Placement Cycle 2025–2027</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="college-switcher-wrap" class="hidden">
+            <select id="college-switcher" class="select-compact" title="Switch Active College"></select>
+          </div>
+          <span id="topbar-role-badge" class="badge badge-navy">TPO</span>
+          <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-wrap">
+        <div class="loading-box">Loading workspace...</div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/views-tpo.js"></script>
+  <script src="/js/views-students.js"></script>
+  <script src="/js/views-drives.js"></script>
+  <script src="/js/views-tracking.js"></script>
+  <script src="/js/views-admin.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

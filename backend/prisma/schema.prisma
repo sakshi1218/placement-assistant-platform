@@ -1,0 +1,301 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model College {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  code        String           @unique
+  city        String           @default("")
+  state       String           @default("")
+  website     String           @default("")
+  email       String           @default("")
+  phone       String           @default("")
+  isArchived  Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  departments Department[]
+  users       User[]
+  students    Student[]
+  drives      PlacementDrive[]
+  applications Application[]
+  offers      Offer[]
+  campaigns   EmailCampaign[]
+  auditLogs   AuditLog[]
+}
+
+model Department {
+  id          String                    @id @default(uuid())
+  collegeId   String
+  name        String
+  code        String
+  hodName     String                    @default("")
+  isArchived  Boolean                   @default(false)
+  createdAt   DateTime                  @default(now())
+
+  college     College                   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  users       User[]
+  students    Student[]
+  drives      DriveEligibleDepartment[]
+
+  @@unique([collegeId, code])
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  firstName    String
+  lastName     String        @default("")
+  role         String        @default("TPO")
+  collegeId    String?
+  departmentId String?
+  phone        String        @default("")
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  college      College?      @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  department   Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  evaluations  RoundResult[]
+  campaigns    EmailCampaign[]
+  auditLogs    AuditLog[]
+}
+
+model Student {
+  id                   String        @id @default(uuid())
+  collegeId            String
+  departmentId         String
+  studentId            String
+  prnNumber            String        @default("")
+  firstName            String
+  lastName             String        @default("")
+  email                String
+  phone                String        @default("")
+  dateOfBirth          String        @default("")
+  gender               String        @default("")
+  address              String        @default("")
+  course               String        @default("B.Tech")
+  academicBatch        String        @default("2022-2026")
+  graduationYear       Int           @default(2026)
+  tenthPercentage      Float         @default(0)
+  twelfthPercentage    Float         @default(0)
+  diplomaPercentage    Float?
+  cgpa                 Float         @default(0)
+  activeBacklogs       Int           @default(0)
+  totalBacklogs        Int           @default(0)
+  skills               String        @default("")
+  projects             String        @default("")
+  certifications       String        @default("")
+  resumePath           String        @default("")
+  placementEligibility Boolean       @default(true)
+  studentStatus        String        @default("ACTIVE")
+  isArchived           Boolean       @default(false)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  college              College       @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  department           Department    @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  applications         Application[]
+  offers               Offer[]
+
+  @@unique([collegeId, studentId])
+  @@index([collegeId, graduationYear])
+  @@index([departmentId])
+}
+
+model Company {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  industry    String           @default("IT & Software")
+  website     String           @default("")
+  location    String           @default("")
+  description String           @default("")
+  hrName      String           @default("")
+  hrEmail     String           @default("")
+  hrPhone     String           @default("")
+  isArchived  Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  drives       PlacementDrive[]
+  applications Application[]
+  offers       Offer[]
+  campaigns    EmailCampaign[]
+}
+
+model PlacementDrive {
+  id                  String                    @id @default(uuid())
+  collegeId           String
+  companyId           String
+  driveTitle          String
+  jobRole             String
+  jobDescription      String                    @default("")
+  jobLocation         String                    @default("On-site / Hybrid")
+  employmentType      String                    @default("Full-time")
+  package             String                    @default("6.0 LPA")
+  minCtc              Float                     @default(6.0)
+  maxCtc              Float                     @default(6.0)
+  vacancies           Int                       @default(10)
+  minCgpa             Float                     @default(6.0)
+  maxActiveBacklogs   Int                       @default(0)
+  graduationYear      Int                       @default(2026)
+  requiredSkills      String                    @default("")
+  registrationStart   DateTime                  @default(now())
+  registrationDeadline DateTime
+  driveDate           DateTime
+  status              String                    @default("REGISTRATION_OPEN")
+  isArchived          Boolean                   @default(false)
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  college             College                   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  company             Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  eligibleDepartments DriveEligibleDepartment[]
+  rounds              DriveRound[]
+  applications        Application[]
+  campaigns           EmailCampaign[]
+
+  @@index([collegeId, graduationYear])
+}
+
+model DriveEligibleDepartment {
+  id           String         @id @default(uuid())
+  driveId      String
+  departmentId String
+
+  drive        PlacementDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  department   Department     @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([driveId, departmentId])
+}
+
+model DriveRound {
+  id            String         @id @default(uuid())
+  driveId       String
+  roundNumber   Int
+  roundName     String
+  roundType     String         @default("APTITUDE")
+  scheduledDate DateTime?
+  maxMarks      Float          @default(100)
+  passingMarks  Float          @default(50)
+  description   String         @default("")
+  createdAt     DateTime       @default(now())
+
+  drive         PlacementDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  results       RoundResult[]
+  currentApps   Application[]
+
+  @@unique([driveId, roundNumber])
+}
+
+model Application {
+  id             String        @id @default(uuid())
+  collegeId      String
+  studentId      String
+  driveId        String
+  companyId      String
+  appliedAt      DateTime      @default(now())
+  currentRoundId String?
+  overallStatus  String        @default("REGISTERED")
+  isEligible     Boolean       @default(true)
+  remarks        String        @default("")
+  updatedAt      DateTime      @updatedAt
+
+  college        College       @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  student        Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  drive          PlacementDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  company        Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  currentRound   DriveRound?   @relation(fields: [currentRoundId], references: [id], onDelete: SetNull)
+  roundResults   RoundResult[]
+  offers         Offer[]
+
+  @@unique([studentId, driveId])
+  @@index([collegeId, driveId])
+}
+
+model RoundResult {
+  id            String      @id @default(uuid())
+  applicationId String
+  driveRoundId  String
+  resultStatus  String      @default("PENDING")
+  marksObtained Float?
+  remarks       String      @default("")
+  evaluatedById String?
+  evaluatedAt   DateTime?
+  updatedAt     DateTime    @updatedAt
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  driveRound    DriveRound  @relation(fields: [driveRoundId], references: [id], onDelete: Cascade)
+  evaluatedBy   User?       @relation(fields: [evaluatedById], references: [id], onDelete: SetNull)
+
+  @@unique([applicationId, driveRoundId])
+}
+
+model Offer {
+  id               String       @id @default(uuid())
+  collegeId        String
+  applicationId    String?
+  studentId        String
+  companyId        String
+  designation      String
+  ctc              Float
+  fixedSalary      Float        @default(0)
+  variableSalary   Float        @default(0)
+  offerDate        DateTime     @default(now())
+  joiningDate      DateTime?
+  jobLocation      String       @default("")
+  acceptanceStatus String       @default("RECEIVED")
+  offerLetterPath  String       @default("")
+  remarks          String       @default("")
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  college          College      @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  application      Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  student          Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  company          Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+}
+
+model EmailCampaign {
+  id                String          @id @default(uuid())
+  collegeId         String
+  sentById          String
+  companyId         String?
+  driveId           String?
+  subject           String
+  message           String
+  audienceMode      String          @default("CUSTOM_FILTER")
+  audienceFilter    String          @default("{}")
+  recipientCount    Int             @default(0)
+  recipientsPreview String          @default("[]")
+  status            String          @default("SENT")
+  deliveryMode      String          @default("LOCAL_OUTBOX")
+  errorMessage      String          @default("")
+  createdAt         DateTime        @default(now())
+
+  college           College         @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  sentBy            User            @relation(fields: [sentById], references: [id], onDelete: Cascade)
+  company           Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  drive             PlacementDrive? @relation(fields: [driveId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  collegeId  String?
+  userId     String?
+  action     String
+  entityType String
+  entityId   String   @default("")
+  details    String   @default("")
+  createdAt  DateTime @default(now())
+
+  college    College? @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
